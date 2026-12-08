@@ -1,5 +1,13 @@
 # GameHub — DiptarkaSamanta's Arcade
 
+---
+## 🌐 Play Online in Your Browser
+
+You can play Mondrian Blocks directly in your browser without installing anything:  
+👉 **[https://diptarkasamanta.github.io/GameHub/](https://diptarkasamanta.github.io/GameHub/)**
+
+---
+
 A modern web-game arcade portal and visual showcase featuring games deployed on `DiptarkaSamanta`'s GitHub Pages account, complete with a gallery lightbox, interactive cursor FX, live Swarm Build visualizer, and GitHub repository sync.
 
 ## Featured Games
