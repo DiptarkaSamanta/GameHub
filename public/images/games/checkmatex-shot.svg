@@ -1,0 +1,44 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 720" fill="none">
+  <defs>
+    <radialGradient id="cmBg" cx="50%" cy="50%" r="72%">
+      <stop offset="0%" stop-color="#111A2B" />
+      <stop offset="100%" stop-color="#05070C" />
+    </radialGradient>
+    <filter id="cmGlow"><feGaussianBlur stdDeviation="8" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+  </defs>
+  <rect width="1280" height="720" fill="url(#cmBg)" />
+  <!-- 8x8 Chessboard Frame -->
+  <rect x="360" y="80" width="560" height="560" rx="18" fill="#0A0E17" stroke="#22D3EE" stroke-opacity="0.45" stroke-width="3" />
+  <g transform="translate(380 100)">
+    <!-- Alternating tiles -->
+    <rect x="0" y="0" width="520" height="520" fill="#0D1320" />
+    <g fill="#1B263B">
+      <rect x="65" y="0" width="65" height="65"/><rect x="195" y="0" width="65" height="65"/><rect x="325" y="0" width="65" height="65"/><rect x="455" y="0" width="65" height="65"/>
+      <rect x="0" y="65" width="65" height="65"/><rect x="130" y="65" width="65" height="65"/><rect x="260" y="65" width="65" height="65"/><rect x="390" y="65" width="65" height="65"/>
+      <rect x="65" y="130" width="65" height="65"/><rect x="195" y="130" width="65" height="65"/><rect x="325" y="130" width="65" height="65"/><rect x="455" y="130" width="65" height="65"/>
+      <rect x="0" y="195" width="65" height="65"/><rect x="130" y="195" width="65" height="65"/><rect x="260" y="195" width="65" height="65"/><rect x="390" y="195" width="65" height="65"/>
+      <rect x="65" y="260" width="65" height="65"/><rect x="195" y="260" width="65" height="65"/><rect x="325" y="260" width="65" height="65"/><rect x="455" y="260" width="65" height="65"/>
+      <rect x="0" y="325" width="65" height="65"/><rect x="130" y="325" width="65" height="65"/><rect x="260" y="325" width="65" height="65"/><rect x="390" y="325" width="65" height="65"/>
+      <rect x="65" y="390" width="65" height="65"/><rect x="195" y="390" width="65" height="65"/><rect x="325" y="390" width="65" height="65"/><rect x="455" y="390" width="65" height="65"/>
+      <rect x="0" y="455" width="65" height="65"/><rect x="130" y="455" width="65" height="65"/><rect x="260" y="455" width="65" height="65"/><rect x="390" y="455" width="65" height="65"/>
+    </g>
+    <!-- Highlighted check square & valid move dots -->
+    <rect x="325" y="65" width="65" height="65" fill="#FF5C39" fill-opacity="0.32" stroke="#FF5C39" stroke-width="2.5" />
+    <rect x="130" y="260" width="65" height="65" fill="#22D3EE" fill-opacity="0.24" stroke="#22D3EE" stroke-width="2" />
+    <line x1="162" y1="292" x2="357" y2="97" stroke="#22D3EE" stroke-width="3" stroke-dasharray="9 7" filter="url(#cmGlow)" />
+    <circle cx="227" cy="227" r="7" fill="#22D3EE" fill-opacity="0.7" />
+    <circle cx="292" cy="162" r="7" fill="#22D3EE" fill-opacity="0.7" />
+    <!-- King & Queen pieces -->
+    <g transform="translate(357 97)" fill="#FF5C39" stroke="#FED7AA" stroke-width="2">
+      <circle cx="0" cy="4" r="18" fill-opacity="0.9" />
+      <path d="M0 -18 V-8 M-5 -13 H5" stroke-width="3" stroke-linecap="round" />
+    </g>
+    <g transform="translate(162 292)" fill="#22D3EE" stroke="#CFFAFE" stroke-width="2">
+      <circle cx="0" cy="4" r="18" fill-opacity="0.92" />
+      <polygon points="-11,-10 -5,-2 0,-12 5,-2 11,-10 8,4 -8,4" fill="#CFFAFE" stroke="none" />
+    </g>
+    <g transform="translate(422 227)" fill="#38BDF8" stroke="#E0F2FE" stroke-width="2">
+      <rect x="-12" y="-12" width="24" height="24" rx="5" fill-opacity="0.88" />
+    </g>
+  </g>
+</svg>

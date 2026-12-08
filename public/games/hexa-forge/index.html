@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Hexa Forge — GameHub</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      min-height: 100vh; display: flex; flex-direction: column;
+      align-items: center; justify-content: center;
+      background: radial-gradient(circle at top, #0f172a, #07080d 75%);
+      color: #f4f6fb; font-family: 'Space Grotesk', system-ui, sans-serif;
+      padding: 20px; user-select: none;
+    }
+    h1 { font-size: 26px; margin-bottom: 6px; }
+    h1 span { color: #22d3ee; }
+    .bar {
+      width: 100%; max-width: 360px; display: flex; justify-content: space-between;
+      margin-bottom: 14px; font-family: ui-monospace, monospace; font-size: 13px;
+    }
+    .p1 { color: #22d3ee; } .p2 { color: #ff5c39; }
+    .board {
+      display: grid; grid-template-columns: repeat(5, 1fr); gap: 8px;
+      width: 100%; max-width: 360px; padding: 12px;
+      background: rgba(15, 23, 42, 0.8); border: 1px solid rgba(34, 211, 238, 0.25);
+      border-radius: 18px;
+    }
+    .node {
+      aspect-ratio: 1; border-radius: 12px; border: 1px solid rgba(255,255,255,0.1);
+      background: rgba(255,255,255,0.03); cursor: pointer;
+      display: flex; align-items: center; justify-content: center;
+      font-weight: 700; font-family: ui-monospace, monospace; font-size: 14px;
+      transition: transform 0.12s, background 0.18s;
+    }
+    .node:hover { transform: scale(1.04); }
+    .node.cyan { background: rgba(34, 211, 238, 0.28); border-color: #22d3ee; color: #cffafe; }
+    .node.coral { background: rgba(255, 92, 57, 0.28); border-color: #ff5c39; color: #ffe4de; }
+    .msg { margin-top: 14px; font-size: 14px; color: #94a3b8; min-height: 20px; }
+    button {
+      margin-top: 12px; background: rgba(34, 211, 238, 0.16); color: #67e8f9;
+      border: 1px solid rgba(34, 211, 238, 0.35); border-radius: 9px;
+      padding: 8px 18px; font-weight: 600; cursor: pointer;
+    }
+  </style>
+</head>
+<body>
+  <h1>HEXA <span>FORGE</span></h1>
+  <div class="bar">
+    <span class="p1">YOU (CYAN): <strong id="cScore">1</strong></span>
+    <span class="p2">AI (CORAL): <strong id="aScore">1</strong></span>
+  </div>
+  <div id="board" class="board"></div>
+  <div id="msg" class="msg">Claim an empty node adjacent to yours to convert neighbors!</div>
+  <button id="resetBtn">Reset Sector</button>
+  <script>
+    const N = 5;
+    let grid = [];
+    let turn = 1;
+    const boardEl = document.getElementById('board');
+    const cEl = document.getElementById('cScore');
+    const aEl = document.getElementById('aScore');
+    const msgEl = document.getElementById('msg');
+
+    function init() {
+      grid = Array.from({ length: N }, () => Array(N).fill(0));
+      grid[0][0] = 1;
+      grid[N - 1][N - 1] = 2;
+      turn = 1;
+      msgEl.textContent = 'Your turn — claim any empty node (adjacent expands + converts!)';
+      render();
+    }
+
+    function neighbors(r, c) {
+      return [[-1,0],[1,0],[0,-1],[0,1]].map(([dr, dc]) => [r+dr, c+dc])
+        .filter(([nr, nc]) => nr >= 0 && nr < N && nc >= 0 && nc < N);
+    }
+
+    function playMove(r, c, who) {
+      if (grid[r][c] !== 0) return false;
+      grid[r][c] = who;
+      const adj = neighbors(r, c);
+      const hasFriendly = adj.some(([nr, nc]) => grid[nr][nc] === who);
+      if (hasFriendly) {
+        for (const [nr, nc] of adj) {
+          if (grid[nr][nc] === (who === 1 ? 2 : 1)) grid[nr][nc] = who;
+        }
+      }
+      return true;
+    }
+
+    function aiTurn() {
+      const candidates = [];
+      for (let r = 0; r < N; r++) {
+        for (let c = 0; c < N; c++) {
+          if (grid[r][c] === 0) {
+            const adj = neighbors(r, c);
+            const friendly = adj.some(([nr, nc]) => grid[nr][nc] === 2);
+            const converts = friendly ? adj.filter(([nr, nc]) => grid[nr][nc] === 1).length : 0;
+            candidates.push({ r, c, score: converts * 3 + (friendly ? 1 : 0) + Math.random() * 0.2 });
+          }
+        }
+      }
+      if (!candidates.length) return;
+      candidates.sort((a, b) => b.score - a.score);
+      playMove(candidates[0].r, candidates[0].c, 2);
+      turn = 1;
+      render();
+    }
+
+    function render() {
+      boardEl.innerHTML = '';
+      let c1 = 0, c2 = 0, empty = 0;
+      for (let r = 0; r < N; r++) {
+        for (let c = 0; c < N; c++) {
+          const v = grid[r][c];
+          if (v === 1) c1++; else if (v === 2) c2++; else empty++;
+          const btn = document.createElement('button');
+          btn.className = 'node' + (v === 1 ? ' cyan' : v === 2 ? ' coral' : '');
+          btn.textContent = v === 1 ? '◆' : v === 2 ? '▲' : '';
+          btn.onclick = () => {
+            if (turn !== 1 || grid[r][c] !== 0) return;
+            playMove(r, c, 1);
+            turn = 2;
+            render();
+            if (grid.flat().includes(0)) setTimeout(aiTurn, 240);
+          };
+          boardEl.appendChild(btn);
+        }
+      }
+      cEl.textContent = c1; aEl.textContent = c2;
+      if (empty === 0) {
+        msgEl.textContent = c1 > c2 ? `Sector Secured! You won ${c1}–${c2}` : `AI Captured Sector (${c2}–${c1}). Try again!`;
+      } else {
+        msgEl.textContent = turn === 1 ? 'Your turn — claim an empty node' : 'AI calculating move...';
+      }
+    }
+
+    document.getElementById('resetBtn').addEventListener('click', init);
+    init();
+  </script>
+</body>
+</html>

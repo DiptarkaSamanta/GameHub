@@ -1,0 +1,37 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 720" fill="none">
+  <defs>
+    <radialGradient id="bg2" cx="55%" cy="50%" r="75%">
+      <stop offset="0%" stop-color="#0F1F32" />
+      <stop offset="70%" stop-color="#070B13" />
+      <stop offset="100%" stop-color="#04060A" />
+    </radialGradient>
+    <radialGradient id="felt2" cx="50%" cy="50%" r="65%">
+      <stop offset="0%" stop-color="#0E3442" />
+      <stop offset="100%" stop-color="#05131B" />
+    </radialGradient>
+    <radialGradient id="bWhite" cx="35%" cy="30%" r="65%"><stop offset="0%" stop-color="#FFF"/><stop offset="100%" stop-color="#94A3B8"/></radialGradient>
+    <radialGradient id="bRed" cx="35%" cy="30%" r="65%"><stop offset="0%" stop-color="#FDBA74"/><stop offset="55%" stop-color="#FF5C39"/><stop offset="100%" stop-color="#450A0A"/></radialGradient>
+    <radialGradient id="bCyan" cx="35%" cy="30%" r="65%"><stop offset="0%" stop-color="#A5F3FC"/><stop offset="55%" stop-color="#22D3EE"/><stop offset="100%" stop-color="#083344"/></radialGradient>
+    <radialGradient id="bGold" cx="35%" cy="30%" r="65%"><stop offset="0%" stop-color="#FEF08A"/><stop offset="55%" stop-color="#F59E0B"/><stop offset="100%" stop-color="#451A03"/></radialGradient>
+    <filter id="g2"><feGaussianBlur stdDeviation="10" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+    <filter id="s2"><feDropShadow dx="0" dy="10" stdDeviation="10" flood-color="#000" flood-opacity="0.7"/></filter>
+  </defs>
+  <rect width="1280" height="720" fill="url(#bg2)" />
+  <rect x="80" y="70" width="1120" height="580" rx="34" fill="url(#felt2)" stroke="#22D3EE" stroke-width="3" stroke-opacity="0.45" />
+  <!-- Bank shot physics arcs -->
+  <polyline points="290,460 580,340 820,76 1080,260" stroke="#22D3EE" stroke-width="3" stroke-dasharray="10 8" stroke-opacity="0.8" fill="none" filter="url(#g2)" />
+  <line x1="580" y1="340" x2="1120" y2="560" stroke="#FF5C39" stroke-width="2.5" stroke-dasharray="8 8" stroke-opacity="0.8" />
+  <circle cx="820" cy="80" r="16" stroke="#22D3EE" stroke-width="2" fill="none" filter="url(#g2)" />
+  <!-- Impact shockwave -->
+  <circle cx="580" cy="340" r="56" stroke="#22D3EE" stroke-opacity="0.45" stroke-width="2" fill="none" />
+  <circle cx="580" cy="340" r="88" stroke="#FF5C39" stroke-opacity="0.25" stroke-width="1.5" fill="none" />
+  <!-- Scattering balls -->
+  <g filter="url(#s2)">
+    <circle cx="290" cy="460" r="30" fill="url(#bWhite)" />
+    <circle cx="580" cy="340" r="30" fill="url(#bRed)" />
+    <circle cx="760" cy="210" r="30" fill="url(#bCyan)" />
+    <circle cx="910" cy="440" r="30" fill="url(#bGold)" />
+    <circle cx="1065" cy="258" r="30" fill="url(#bCyan)" />
+    <circle cx="480" cy="200" r="30" fill="url(#bGold)" />
+  </g>
+</svg>

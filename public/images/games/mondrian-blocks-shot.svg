@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 720" fill="none">
+  <defs>
+    <radialGradient id="mbBg" cx="50%" cy="50%" r="72%">
+      <stop offset="0%" stop-color="#141A29" />
+      <stop offset="100%" stop-color="#06080D" />
+    </radialGradient>
+    <filter id="mbGlow"><feDropShadow dx="0" dy="8" stdDeviation="8" flood-color="#000" flood-opacity="0.6" /></filter>
+  </defs>
+  <rect width="1280" height="720" fill="url(#mbBg)" />
+  <!-- Board Container -->
+  <rect x="290" y="75" width="700" height="570" rx="22" fill="#0B0E17" stroke="#334155" stroke-width="4" filter="url(#mbGlow)" />
+  <!-- Mondrian Grid Blocks -->
+  <g stroke="#08090D" stroke-width="10">
+    <rect x="316" y="102" width="210" height="240" rx="8" fill="#EF4444" />
+    <rect x="526" y="102" width="160" height="120" rx="8" fill="#F8FAFC" />
+    <rect x="686" y="102" width="278" height="120" rx="8" fill="#FACC15" />
+    <rect x="526" y="222" width="160" height="120" rx="8" fill="#2563EB" />
+    <rect x="686" y="222" width="130" height="250" rx="8" fill="#F8FAFC" />
+    <rect x="816" y="222" width="148" height="160" rx="8" fill="#0F172A" />
+    <rect x="316" y="342" width="110" height="276" rx="8" fill="#FACC15" />
+    <rect x="426" y="342" width="260" height="130" rx="8" fill="#0F172A" />
+    <rect x="426" y="472" width="260" height="146" rx="8" fill="#2563EB" />
+    <rect x="686" y="472" width="130" height="146" rx="8" fill="#EF4444" />
+    <rect x="816" y="382" width="148" height="236" rx="8" fill="#22D3EE" fill-opacity="0.88" />
+  </g>
+</svg>

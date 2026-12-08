@@ -1,0 +1,46 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 720" fill="none">
+  <defs>
+    <radialGradient id="unoBg" cx="50%" cy="46%" r="72%">
+      <stop offset="0%" stop-color="#19162B" />
+      <stop offset="65%" stop-color="#0B0E17" />
+      <stop offset="100%" stop-color="#05070B" />
+    </radialGradient>
+    <filter id="unoShadow"><feDropShadow dx="0" dy="14" stdDeviation="12" flood-color="#000" flood-opacity="0.72" /></filter>
+    <filter id="unoGlow"><feGaussianBlur stdDeviation="8" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+  </defs>
+  <rect width="1280" height="720" fill="url(#unoBg)" />
+  <circle cx="640" cy="360" r="240" stroke="#22D3EE" stroke-opacity="0.16" stroke-width="2" stroke-dasharray="10 10" />
+  <circle cx="640" cy="360" r="175" stroke="#FF5C39" stroke-opacity="0.22" stroke-width="2" />
+  <!-- Fanned Neon Cards -->
+  <g filter="url(#unoShadow)">
+    <g transform="translate(360 360) rotate(-24)">
+      <rect x="-85" y="-125" width="170" height="250" rx="20" fill="#18121E" stroke="#EF4444" stroke-width="4" />
+      <ellipse cx="0" cy="0" rx="58" ry="86" transform="rotate(-18)" fill="#EF4444" fill-opacity="0.22" stroke="#EF4444" stroke-width="2.5" />
+      <circle cx="0" cy="0" r="22" fill="#EF4444" />
+    </g>
+    <g transform="translate(495 325) rotate(-10)">
+      <rect x="-85" y="-125" width="170" height="250" rx="20" fill="#101A28" stroke="#22D3EE" stroke-width="4" />
+      <ellipse cx="0" cy="0" rx="58" ry="86" transform="rotate(-18)" fill="#22D3EE" fill-opacity="0.22" stroke="#22D3EE" stroke-width="2.5" />
+      <path d="M-16 0 L16 -22 V22 Z" fill="#22D3EE" />
+    </g>
+    <g transform="translate(785 325) rotate(10)">
+      <rect x="-85" y="-125" width="170" height="250" rx="20" fill="#1C1910" stroke="#FACC15" stroke-width="4" />
+      <ellipse cx="0" cy="0" rx="58" ry="86" transform="rotate(-18)" fill="#FACC15" fill-opacity="0.22" stroke="#FACC15" stroke-width="2.5" />
+      <rect x="-18" y="-26" width="36" height="52" rx="6" fill="#FACC15" />
+    </g>
+    <g transform="translate(920 360) rotate(24)">
+      <rect x="-85" y="-125" width="170" height="250" rx="20" fill="#0F1E1A" stroke="#10B981" stroke-width="4" />
+      <ellipse cx="0" cy="0" rx="58" ry="86" transform="rotate(-18)" fill="#10B981" fill-opacity="0.22" stroke="#10B981" stroke-width="2.5" />
+      <circle cx="0" cy="0" r="20" stroke="#10B981" stroke-width="6" />
+    </g>
+    <!-- Center Wild Card -->
+    <g transform="translate(640 310)">
+      <rect x="-94" y="-138" width="188" height="276" rx="22" fill="#0B0F1A" stroke="#F8FAFC" stroke-width="4" />
+      <ellipse cx="0" cy="0" rx="64" ry="96" transform="rotate(-16)" fill="#0F172A" stroke="#22D3EE" stroke-width="2.5" filter="url(#unoGlow)" />
+      <path d="M0 -42 A42 42 0 0 1 42 0 H0 Z" fill="#EF4444" />
+      <path d="M42 0 A42 42 0 0 1 0 42 V0 Z" fill="#FACC15" />
+      <path d="M0 42 A42 42 0 0 1 -42 0 H0 Z" fill="#22D3EE" />
+      <path d="M-42 0 A42 42 0 0 1 0 -42 V0 Z" fill="#10B981" />
+    </g>
+  </g>
+</svg>

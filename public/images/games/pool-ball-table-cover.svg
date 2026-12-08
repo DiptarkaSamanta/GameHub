@@ -1,0 +1,136 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 720" fill="none">
+  <defs>
+    <radialGradient id="bg" cx="50%" cy="46%" r="72%">
+      <stop offset="0%" stop-color="#111A2E" />
+      <stop offset="65%" stop-color="#090D16" />
+      <stop offset="100%" stop-color="#05070B" />
+    </radialGradient>
+    <linearGradient id="tableFrame" x1="160" y1="120" x2="1120" y2="600" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#1E293B" />
+      <stop offset="50%" stop-color="#0F172A" />
+      <stop offset="100%" stop-color="#1E293B" />
+    </linearGradient>
+    <radialGradient id="felt" cx="52%" cy="48%" r="60%">
+      <stop offset="0%" stop-color="#0C2A36" />
+      <stop offset="60%" stop-color="#081C26" />
+      <stop offset="100%" stop-color="#051118" />
+    </radialGradient>
+    <linearGradient id="railGlow" x1="200" y1="160" x2="1080" y2="560" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#22D3EE" />
+      <stop offset="50%" stop-color="#38BDF8" />
+      <stop offset="100%" stop-color="#FF5C39" />
+    </linearGradient>
+    <radialGradient id="cueBall" cx="35%" cy="30%" r="65%">
+      <stop offset="0%" stop-color="#FFFFFF" />
+      <stop offset="65%" stop-color="#E2E8F0" />
+      <stop offset="100%" stop-color="#64748B" />
+    </radialGradient>
+    <radialGradient id="ballCyan" cx="35%" cy="30%" r="65%">
+      <stop offset="0%" stop-color="#A5F3FC" />
+      <stop offset="55%" stop-color="#06B6D4" />
+      <stop offset="100%" stop-color="#083344" />
+    </radialGradient>
+    <radialGradient id="ballCoral" cx="35%" cy="30%" r="65%">
+      <stop offset="0%" stop-color="#FED7AA" />
+      <stop offset="55%" stop-color="#FF5C39" />
+      <stop offset="100%" stop-color="#450A0A" />
+    </radialGradient>
+    <radialGradient id="ballAmber" cx="35%" cy="30%" r="65%">
+      <stop offset="0%" stop-color="#FEF3C7" />
+      <stop offset="55%" stop-color="#F59E0B" />
+      <stop offset="100%" stop-color="#451A03" />
+    </radialGradient>
+    <radialGradient id="ballEmerald" cx="35%" cy="30%" r="65%">
+      <stop offset="0%" stop-color="#BBF7D0" />
+      <stop offset="55%" stop-color="#10B981" />
+      <stop offset="100%" stop-color="#022C22" />
+    </radialGradient>
+    <radialGradient id="ballViolet" cx="35%" cy="30%" r="65%">
+      <stop offset="0%" stop-color="#E9D5FF" />
+      <stop offset="55%" stop-color="#8B5CF6" />
+      <stop offset="100%" stop-color="#2E1065" />
+    </radialGradient>
+    <radialGradient id="ballEight" cx="35%" cy="30%" r="65%">
+      <stop offset="0%" stop-color="#475569" />
+      <stop offset="45%" stop-color="#0F172A" />
+      <stop offset="100%" stop-color="#020617" />
+    </radialGradient>
+    <linearGradient id="cueStick" x1="110" y1="535" x2="365" y2="395" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#0F172A" />
+      <stop offset="55%" stop-color="#94A3B8" />
+      <stop offset="88%" stop-color="#E2E8F0" />
+      <stop offset="100%" stop-color="#22D3EE" />
+    </linearGradient>
+    <filter id="glow" x="-30%" y="-30%" width="160%" height="160%">
+      <feGaussianBlur stdDeviation="8" result="b" />
+      <feMerge>
+        <feMergeNode in="b" />
+        <feMergeNode in="SourceGraphic" />
+      </feMerge>
+    </filter>
+    <filter id="shadow" x="-30%" y="-30%" width="160%" height="160%">
+      <feDropShadow dx="0" dy="10" stdDeviation="10" flood-color="#000000" flood-opacity="0.7" />
+    </filter>
+  </defs>
+
+  <rect width="1280" height="720" fill="url(#bg)" />
+
+  <!-- Subtle floor grid -->
+  <g stroke="#22D3EE" stroke-opacity="0.06" stroke-width="1">
+    <path d="M0 144H1280M0 288H1280M0 432H1280M0 576H1280" />
+    <path d="M160 0V720M320 0V720M480 0V720M640 0V720M800 0V720M960 0V720M1120 0V720" />
+  </g>
+
+  <!-- Outer table bezel -->
+  <rect x="148" y="118" width="984" height="484" rx="44" fill="url(#tableFrame)" stroke="url(#railGlow)" stroke-width="3" stroke-opacity="0.65" filter="url(#shadow)" />
+  <rect x="184" y="154" width="912" height="412" rx="22" fill="url(#felt)" stroke="#22D3EE" stroke-opacity="0.45" stroke-width="2" />
+
+  <!-- Felt markings -->
+  <line x1="418" y1="156" x2="418" y2="564" stroke="#22D3EE" stroke-opacity="0.18" stroke-width="2" />
+  <circle cx="848" cy="360" r="5" fill="#22D3EE" fill-opacity="0.4" />
+  <path d="M418 270 A 90 90 0 0 0 418 450" stroke="#22D3EE" stroke-opacity="0.18" stroke-width="2" fill="none" />
+
+  <!-- Six pockets -->
+  <g fill="#020617" stroke="#38BDF8" stroke-opacity="0.4" stroke-width="2">
+    <circle cx="192" cy="162" r="22" />
+    <circle cx="640" cy="154" r="20" />
+    <circle cx="1088" cy="162" r="22" />
+    <circle cx="192" cy="558" r="22" />
+    <circle cx="640" cy="566" r="20" />
+    <circle cx="1088" cy="558" r="22" />
+  </g>
+
+  <!-- Trajectory laser lines -->
+  <line x1="412" y1="368" x2="808" y2="360" stroke="#22D3EE" stroke-width="2.5" stroke-dasharray="10 8" stroke-opacity="0.85" filter="url(#glow)" />
+  <line x1="808" y1="360" x2="1068" y2="184" stroke="#FF5C39" stroke-width="2" stroke-dasharray="8 8" stroke-opacity="0.75" />
+  <circle cx="808" cy="360" r="24" stroke="#22D3EE" stroke-opacity="0.55" stroke-width="1.5" stroke-dasharray="4 4" fill="none" />
+
+  <!-- Racked / Clustered Glossy Billiard Balls -->
+  <g filter="url(#shadow)">
+    <!-- Cue ball -->
+    <circle cx="412" cy="368" r="24" fill="url(#cueBall)" />
+    <!-- Apex ball -->
+    <circle cx="810" cy="360" r="24" fill="url(#ballAmber)" />
+    <!-- Row 2 -->
+    <circle cx="854" cy="335" r="24" fill="url(#ballCyan)" />
+    <circle cx="854" cy="385" r="24" fill="url(#ballCoral)" />
+    <!-- Row 3 with 8-ball -->
+    <circle cx="898" cy="310" r="24" fill="url(#ballViolet)" />
+    <circle cx="898" cy="360" r="24" fill="url(#ballEight)" />
+    <circle cx="898" cy="410" r="24" fill="url(#ballEmerald)" />
+    <!-- Row 4 -->
+    <circle cx="942" cy="285" r="24" fill="url(#ballCoral)" />
+    <circle cx="942" cy="335" r="24" fill="url(#ballAmber)" />
+    <circle cx="942" cy="385" r="24" fill="url(#ballCyan)" />
+    <circle cx="942" cy="435" r="24" fill="url(#ballViolet)" />
+    <!-- Loose side balls -->
+    <circle cx="670" cy="242" r="24" fill="url(#ballCyan)" />
+    <circle cx="725" cy="474" r="24" fill="url(#ballCoral)" />
+  </g>
+
+  <!-- Cue stick aiming -->
+  <g filter="url(#shadow)">
+    <line x1="86" y1="548" x2="368" y2="392" stroke="url(#cueStick)" stroke-width="13" stroke-linecap="round" />
+    <circle cx="368" cy="392" r="6" fill="#22D3EE" filter="url(#glow)" />
+  </g>
+</svg>

@@ -1,0 +1,270 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Shadow Spire — GameHub</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body {
+      width: 100%; height: 100%; overflow: hidden;
+      background: #07080d; color: #f4f6fb;
+      font-family: 'Space Grotesk', system-ui, sans-serif;
+      user-select: none; touch-action: none;
+    }
+    canvas { display: block; width: 100%; height: 100%; }
+    .hud {
+      position: fixed; top: 16px; left: 16px; right: 16px;
+      display: flex; justify-content: space-between; pointer-events: none;
+      font-family: ui-monospace, monospace;
+    }
+    .pill {
+      background: rgba(12, 16, 26, 0.8);
+      border: 1px solid rgba(34, 211, 238, 0.25);
+      padding: 8px 14px; border-radius: 10px; font-size: 13px;
+    }
+    .pill strong { color: #22d3ee; }
+    .overlay {
+      position: fixed; inset: 0;
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      background: rgba(7, 8, 13, 0.84); backdrop-filter: blur(12px);
+      text-align: center; padding: 24px; transition: opacity 0.25s;
+    }
+    .overlay.hidden { opacity: 0; pointer-events: none; }
+    h1 { font-size: clamp(2rem, 5vw, 3rem); margin-bottom: 10px; }
+    h1 span { color: #22d3ee; }
+    p { color: #94a3b8; max-width: 400px; line-height: 1.5; margin-bottom: 22px; font-size: 15px; }
+    button {
+      background: linear-gradient(135deg, #22d3ee, #0ea5e9);
+      color: #041016; font-weight: 700; font-size: 15px;
+      border: none; border-radius: 10px; padding: 12px 28px; cursor: pointer;
+    }
+    .hint { margin-top: 14px; font-size: 12px; color: #64748b; font-family: ui-monospace, monospace; }
+  </style>
+</head>
+<body>
+  <canvas id="game"></canvas>
+  <div class="hud">
+    <div class="pill">DIST <strong id="score">0m</strong></div>
+    <div class="pill">ORBS <strong id="orbs">0</strong></div>
+    <div class="pill">BEST <strong id="best">0m</strong></div>
+  </div>
+  <div id="overlay" class="overlay">
+    <h1>SHADOW <span>SPIRE</span></h1>
+    <p id="sub">Leap across collapsing obsidian monoliths. Double-jump over crimson rune beams and gather light orbs.</p>
+    <button id="startBtn">ENTER CITADEL</button>
+    <div class="hint">Space / W / Up Arrow or Tap Anywhere to Jump (x2)</div>
+  </div>
+  <script>
+    const canvas = document.getElementById('game');
+    const ctx = canvas.getContext('2d');
+    const scoreEl = document.getElementById('score');
+    const orbsEl = document.getElementById('orbs');
+    const bestEl = document.getElementById('best');
+    const overlay = document.getElementById('overlay');
+    const sub = document.getElementById('sub');
+    const startBtn = document.getElementById('startBtn');
+
+    let w, h, dpr;
+    function resize() {
+      dpr = Math.min(window.devicePixelRatio || 1, 2);
+      w = window.innerWidth; h = window.innerHeight;
+      canvas.width = w * dpr; canvas.height = h * dpr;
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    }
+    window.addEventListener('resize', resize);
+    resize();
+
+    let best = Number(localStorage.getItem('gh_spire_best') || 0);
+    bestEl.textContent = best + 'm';
+
+    const state = {
+      running: false,
+      dist: 0,
+      orbs: 0,
+      speed: 310,
+      player: { x: 110, y: 0, vy: 0, jumps: 0, scarf: [] },
+      platforms: [],
+      lasers: [],
+      collectibles: [],
+      last: 0,
+    };
+
+    function resetWorld() {
+      const groundY = h * 0.72;
+      state.player = { x: Math.min(140, w * 0.2), y: groundY - 26, vy: 0, jumps: 0, scarf: [] };
+      state.platforms = [
+        { x: 0, y: groundY, w: w * 0.9, h: 120 },
+        { x: w * 0.96, y: groundY - 30, w: 280, h: 120 },
+      ];
+      state.lasers = [];
+      state.collectibles = [];
+      state.dist = 0;
+      state.orbs = 0;
+      state.speed = 320;
+      scoreEl.textContent = '0m';
+      orbsEl.textContent = '0';
+    }
+
+    function start() {
+      resetWorld();
+      state.running = true;
+      overlay.classList.add('hidden');
+      state.last = performance.now();
+    }
+    startBtn.addEventListener('click', start);
+
+    function jump() {
+      if (!state.running) { start(); return; }
+      if (state.player.jumps < 2) {
+        state.player.vy = state.player.jumps === 0 ? -560 : -490;
+        state.player.jumps++;
+      }
+    }
+
+    window.addEventListener('keydown', (e) => {
+      if (e.code === 'Space' || e.key === 'ArrowUp' || e.key === 'w' || e.key === 'W') {
+        e.preventDefault();
+        jump();
+      }
+    });
+    canvas.addEventListener('pointerdown', jump);
+
+    function endRun() {
+      state.running = false;
+      const d = Math.floor(state.dist);
+      if (d > best) {
+        best = d;
+        localStorage.setItem('gh_spire_best', String(best));
+        bestEl.textContent = best + 'm';
+      }
+      sub.textContent = `Fell in the spire at ${d}m with ${state.orbs} light orbs collected.`;
+      startBtn.textContent = 'CLIMB AGAIN';
+      overlay.classList.remove('hidden');
+    }
+
+    function loop(now) {
+      const dt = Math.min(0.05, (now - state.last) / 1000 || 0.016);
+      state.last = now;
+
+      ctx.fillStyle = '#07080d';
+      ctx.fillRect(0, 0, w, h);
+
+      // Background pillars
+      const bgGrad = ctx.createLinearGradient(0, 0, 0, h);
+      bgGrad.addColorStop(0, '#090d18');
+      bgGrad.addColorStop(1, '#110a10');
+      ctx.fillStyle = bgGrad;
+      ctx.fillRect(0, 0, w, h);
+
+      if (state.running) {
+        state.speed = Math.min(620, 320 + state.dist * 0.25);
+        state.dist += (state.speed * dt) / 22;
+        scoreEl.textContent = Math.floor(state.dist) + 'm';
+
+        // Move platforms
+        for (const p of state.platforms) p.x -= state.speed * dt;
+        while (state.platforms.length && state.platforms[0].x + state.platforms[0].w < -60) {
+          state.platforms.shift();
+        }
+        const tail = state.platforms[state.platforms.length - 1];
+        if (tail.x + tail.w < w + 240) {
+          const gap = 85 + Math.random() * 115;
+          const pw = 180 + Math.random() * 240;
+          const py = Math.max(h * 0.44, Math.min(h * 0.78, tail.y + (Math.random() - 0.5) * 120));
+          state.platforms.push({ x: tail.x + tail.w + gap, y: py, w: pw, h: h - py + 40 });
+          if (Math.random() < 0.72) {
+            state.collectibles.push({ x: tail.x + tail.w + gap + pw * 0.5, y: py - 55, got: false });
+          }
+          if (pw > 210 && Math.random() < 0.6) {
+            state.lasers.push({ x: tail.x + tail.w + gap + pw * 0.55, y: py - 34, w: 12, h: 34 });
+          }
+        }
+
+        // Move lasers & orbs
+        for (const l of state.lasers) l.x -= state.speed * dt;
+        state.lasers = state.lasers.filter(l => l.x > -40);
+        for (const c of state.collectibles) c.x -= state.speed * dt;
+        state.collectibles = state.collectibles.filter(c => c.x > -40 && !c.got);
+
+        // Physics
+        const p = state.player;
+        const prevY = p.y;
+        p.vy += 1450 * dt;
+        p.y += p.vy * dt;
+
+        for (const plat of state.platforms) {
+          if (p.x + 10 > plat.x && p.x - 10 < plat.x + plat.w) {
+            if (prevY + 24 <= plat.y + 8 && p.y + 24 >= plat.y && p.vy >= 0) {
+              p.y = plat.y - 24;
+              p.vy = 0;
+              p.jumps = 0;
+            }
+          }
+        }
+
+        for (const c of state.collectibles) {
+          if (!c.got && Math.hypot(p.x - c.x, p.y + 10 - c.y) < 22) {
+            c.got = true;
+            state.orbs++;
+            orbsEl.textContent = state.orbs;
+          }
+        }
+
+        for (const l of state.lasers) {
+          if (p.x + 8 > l.x && p.x - 8 < l.x + l.w && p.y + 22 > l.y && p.y < l.y + l.h) {
+            endRun();
+          }
+        }
+        if (p.y > h + 40) endRun();
+
+        p.scarf.unshift({ x: p.x - 6, y: p.y + 8 });
+        if (p.scarf.length > 10) p.scarf.pop();
+        for (const s of p.scarf) s.x -= state.speed * dt * 0.65;
+      }
+
+      // Draw platforms
+      for (const plat of state.platforms) {
+        ctx.fillStyle = '#111624';
+        ctx.fillRect(plat.x, plat.y, plat.w, plat.h);
+        ctx.fillStyle = '#22d3ee';
+        ctx.fillRect(plat.x, plat.y, plat.w, 3);
+      }
+
+      // Draw lasers
+      for (const l of state.lasers) {
+        ctx.fillStyle = '#ff5c39';
+        ctx.fillRect(l.x, l.y, l.w, l.h);
+      }
+
+      // Draw orbs
+      for (const c of state.collectibles) {
+        ctx.fillStyle = '#22d3ee';
+        ctx.beginPath();
+        ctx.arc(c.x, c.y, 7, 0, Math.PI * 2);
+        ctx.fill();
+      }
+
+      // Draw hero + scarf
+      const p = state.player;
+      if (p.scarf.length > 1) {
+        ctx.strokeStyle = '#22d3ee';
+        ctx.lineWidth = 4;
+        ctx.lineCap = 'round';
+        ctx.beginPath();
+        ctx.moveTo(p.scarf[0].x, p.scarf[0].y);
+        for (let i = 1; i < p.scarf.length; i++) ctx.lineTo(p.scarf[i].x, p.scarf[i].y);
+        ctx.stroke();
+      }
+      ctx.fillStyle = '#e2e8f0';
+      ctx.fillRect(p.x - 8, p.y, 16, 24);
+      ctx.fillStyle = '#22d3ee';
+      ctx.fillRect(p.x + 2, p.y + 5, 6, 4);
+
+      requestAnimationFrame(loop);
+    }
+    resetWorld();
+    requestAnimationFrame(loop);
+  </script>
+</body>
+</html>

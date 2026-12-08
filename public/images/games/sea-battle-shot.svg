@@ -1,0 +1,48 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 720" fill="none">
+  <defs>
+    <radialGradient id="ocean" cx="50%" cy="50%" r="72%">
+      <stop offset="0%" stop-color="#0C2134" />
+      <stop offset="65%" stop-color="#07101C" />
+      <stop offset="100%" stop-color="#04070D" />
+    </radialGradient>
+    <radialGradient id="sonarSweep" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#22D3EE" stop-opacity="0.22" />
+      <stop offset="70%" stop-color="#22D3EE" stop-opacity="0.06" />
+      <stop offset="100%" stop-color="#22D3EE" stop-opacity="0" />
+    </radialGradient>
+    <filter id="glowSB"><feGaussianBlur stdDeviation="7" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+  </defs>
+  <rect width="1280" height="720" fill="url(#ocean)" />
+  <!-- Left & Right Dual Tactical Grids -->
+  <g stroke="#22D3EE" stroke-opacity="0.16" stroke-width="1.2">
+    <rect x="96" y="100" width="480" height="480" rx="14" fill="#06121F" fill-opacity="0.7" />
+    <rect x="704" y="100" width="480" height="480" rx="14" fill="#06121F" fill-opacity="0.7" />
+    <path d="M144 100V580M192 100V580M240 100V580M288 100V580M336 100V580M384 100V580M432 100V580M480 100V580M528 100V580" />
+    <path d="M96 148H576M96 196H576M96 244H576M96 292H576M96 340H576M96 388H576M96 436H576M96 484H576M96 532H576" />
+    <path d="M752 100V580M800 100V580M848 100V580M896 100V580M944 100V580M992 100V580M1040 100V580M1088 100V580M1136 100V580" />
+    <path d="M704 148H1184M704 196H1184M704 244H1184M704 292H1184M704 340H1184M704 388H1184M704 436H1184M704 484H1184M704 532H1184" />
+  </g>
+  <!-- Fleet silhouettes on Left Grid -->
+  <g fill="#22D3EE" fill-opacity="0.3" stroke="#22D3EE" stroke-width="2">
+    <rect x="150" y="154" width="180" height="36" rx="18" />
+    <rect x="390" y="250" width="36" height="132" rx="18" />
+    <rect x="200" y="442" width="130" height="36" rx="18" />
+  </g>
+  <!-- Sonar sweep & Hit markers on Right Grid -->
+  <circle cx="944" cy="340" r="210" fill="url(#sonarSweep)" stroke="#22D3EE" stroke-opacity="0.3" stroke-dasharray="6 6" />
+  <g filter="url(#glowSB)">
+    <circle cx="872" cy="268" r="14" fill="#FF5C39" fill-opacity="0.85" stroke="#FED7AA" stroke-width="2" />
+    <circle cx="920" cy="268" r="14" fill="#FF5C39" fill-opacity="0.85" stroke="#FED7AA" stroke-width="2" />
+    <circle cx="968" cy="268" r="14" fill="#FF5C39" fill-opacity="0.85" stroke="#FED7AA" stroke-width="2" />
+    <circle cx="1064" cy="412" r="14" fill="#FF5C39" fill-opacity="0.85" stroke="#FED7AA" stroke-width="2" />
+  </g>
+  <!-- Miss splashes -->
+  <g stroke="#38BDF8" stroke-opacity="0.65" stroke-width="2">
+    <circle cx="776" cy="172" r="8" />
+    <circle cx="824" cy="460" r="8" />
+    <circle cx="1016" cy="172" r="8" />
+    <circle cx="1112" cy="316" r="8" />
+  </g>
+  <!-- Connecting salvo arc -->
+  <path d="M520 260 Q 700 80 920 268" stroke="#FF5C39" stroke-width="2.5" stroke-dasharray="8 8" fill="none" filter="url(#glowSB)" />
+</svg>

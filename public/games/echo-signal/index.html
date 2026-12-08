@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Echo Signal — GameHub</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      min-height: 100vh; display: flex; flex-direction: column;
+      align-items: center; justify-content: center;
+      background: radial-gradient(circle at center, #111827, #07080d 70%);
+      color: #f4f6fb; font-family: 'Space Grotesk', system-ui, sans-serif;
+      padding: 20px; user-select: none;
+    }
+    h1 { font-size: 28px; margin-bottom: 6px; }
+    h1 span { color: #22d3ee; }
+    .meta {
+      display: flex; gap: 16px; margin-bottom: 20px;
+      font-family: ui-monospace, monospace; font-size: 13px; color: #94a3b8;
+    }
+    .meta strong { color: #22d3ee; }
+    .grid {
+      display: grid; grid-template-columns: repeat(2, 1fr); gap: 14px;
+      width: 100%; max-width: 340px; margin-bottom: 22px;
+    }
+    .pad {
+      aspect-ratio: 1; border-radius: 20px; border: 2px solid rgba(255,255,255,0.1);
+      cursor: pointer; transition: transform 0.1s, filter 0.12s, box-shadow 0.12s;
+      display: flex; align-items: flex-end; justify-content: flex-end;
+      padding: 12px; font-family: ui-monospace, monospace; font-size: 12px; color: rgba(255,255,255,0.45);
+    }
+    .pad[data-i="0"] { background: rgba(34, 211, 238, 0.16); border-color: rgba(34, 211, 238, 0.35); }
+    .pad[data-i="1"] { background: rgba(255, 92, 57, 0.16); border-color: rgba(255, 92, 57, 0.35); }
+    .pad[data-i="2"] { background: rgba(163, 230, 53, 0.16); border-color: rgba(163, 230, 53, 0.35); }
+    .pad[data-i="3"] { background: rgba(251, 191, 36, 0.16); border-color: rgba(251, 191, 36, 0.35); }
+    .pad.lit[data-i="0"] { background: #22d3ee; box-shadow: 0 0 36px #22d3ee; transform: scale(0.97); color: #041016; }
+    .pad.lit[data-i="1"] { background: #ff5c39; box-shadow: 0 0 36px #ff5c39; transform: scale(0.97); color: #1a0602; }
+    .pad.lit[data-i="2"] { background: #a3e635; box-shadow: 0 0 36px #a3e635; transform: scale(0.97); color: #0b1602; }
+    .pad.lit[data-i="3"] { background: #fbbf24; box-shadow: 0 0 36px #fbbf24; transform: scale(0.97); color: #191002; }
+    .status { min-height: 22px; font-size: 14px; color: #cbd5e1; margin-bottom: 14px; }
+    button {
+      background: linear-gradient(135deg, #22d3ee, #0ea5e9);
+      color: #041016; font-weight: 700; border: none; border-radius: 10px;
+      padding: 11px 24px; cursor: pointer; font-size: 14px;
+    }
+  </style>
+</head>
+<body>
+  <h1>ECHO <span>SIGNAL</span></h1>
+  <div class="meta">
+    <span>ROUND <strong id="round">0</strong></span>
+    <span>BEST <strong id="best">0</strong></span>
+  </div>
+  <div class="grid">
+    <div class="pad" data-i="0">1</div>
+    <div class="pad" data-i="1">2</div>
+    <div class="pad" data-i="2">3</div>
+    <div class="pad" data-i="3">4</div>
+  </div>
+  <div id="status" class="status">Press Start to decode the synth sequence</div>
+  <button id="startBtn">START SIGNAL</button>
+  <script>
+    const pads = [...document.querySelectorAll('.pad')];
+    const roundEl = document.getElementById('round');
+    const bestEl = document.getElementById('best');
+    const statusEl = document.getElementById('status');
+    const startBtn = document.getElementById('startBtn');
+    const freqs = [329.63, 392.0, 440.0, 523.25];
+    let audioCtx = null;
+    let seq = [], userIdx = 0, locked = true;
+    let best = Number(localStorage.getItem('gh_echo_best') || 0);
+    bestEl.textContent = best;
+
+    function tone(i, dur = 0.24) {
+      try {
+        audioCtx = audioCtx || new (window.AudioContext || window.webkitAudioContext)();
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.type = 'sine';
+        osc.frequency.value = freqs[i];
+        gain.gain.setValueAtTime(0.16, audioCtx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + dur);
+        osc.connect(gain); gain.connect(audioCtx.destination);
+        osc.start(); osc.stop(audioCtx.currentTime + dur);
+      } catch {}
+    }
+
+    function flash(i, ms = 260) {
+      pads[i].classList.add('lit');
+      tone(i, ms / 1000);
+      setTimeout(() => pads[i].classList.remove('lit'), ms);
+    }
+
+    async function playSeq() {
+      locked = true;
+      statusEl.textContent = 'Listening to transmission...';
+      await new Promise(r => setTimeout(r, 420));
+      for (const idx of seq) {
+        flash(idx, 280);
+        await new Promise(r => setTimeout(r, 420));
+      }
+      locked = false;
+      userIdx = 0;
+      statusEl.textContent = 'Repeat the signal!';
+    }
+
+    function nextRound() {
+      seq.push(Math.floor(Math.random() * 4));
+      roundEl.textContent = seq.length;
+      playSeq();
+    }
+
+    function handlePad(i) {
+      if (locked) return;
+      flash(i, 200);
+      if (seq[userIdx] === i) {
+        userIdx++;
+        if (userIdx === seq.length) {
+          if (seq.length > best) {
+            best = seq.length;
+            localStorage.setItem('gh_echo_best', String(best));
+            bestEl.textContent = best;
+          }
+          locked = true;
+          statusEl.textContent = 'Signal verified! Advancing...';
+          setTimeout(nextRound, 650);
+        }
+      } else {
+        locked = true;
+        statusEl.textContent = `Signal lost on round ${seq.length}. Press Start to retry.`;
+        startBtn.textContent = 'RETRY SIGNAL';
+      }
+    }
+
+    pads.forEach((p, i) => p.addEventListener('click', () => handlePad(i)));
+    window.addEventListener('keydown', (e) => {
+      if (['1','2','3','4'].includes(e.key)) handlePad(Number(e.key) - 1);
+    });
+    startBtn.addEventListener('click', () => {
+      seq = [];
+      startBtn.textContent = 'RESTART';
+      nextRound();
+    });
+  </script>
+</body>
+</html>

@@ -1,0 +1,346 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Aether Drift — GameHub</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body {
+      width: 100%; height: 100%; overflow: hidden;
+      background: #07080d; color: #f4f6fb;
+      font-family: 'Space Grotesk', system-ui, -apple-system, sans-serif;
+      user-select: none; touch-action: none;
+    }
+    canvas { display: block; width: 100%; height: 100%; }
+    .hud {
+      position: fixed; top: 16px; left: 16px; right: 16px;
+      display: flex; justify-content: space-between; align-items: center;
+      pointer-events: none; font-family: ui-monospace, monospace;
+    }
+    .pill {
+      background: rgba(12, 16, 26, 0.78);
+      border: 1px solid rgba(34, 211, 238, 0.25);
+      backdrop-filter: blur(10px);
+      padding: 8px 14px; border-radius: 10px;
+      font-size: 13px; letter-spacing: 0.04em;
+    }
+    .pill strong { color: #22d3ee; }
+    .overlay {
+      position: fixed; inset: 0;
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      background: rgba(7, 8, 13, 0.82); backdrop-filter: blur(12px);
+      text-align: center; padding: 24px; transition: opacity 0.25s;
+    }
+    .overlay.hidden { opacity: 0; pointer-events: none; }
+    h1 { font-size: clamp(2rem, 5vw, 3.2rem); letter-spacing: -0.03em; margin-bottom: 10px; }
+    h1 span { color: #22d3ee; }
+    p { color: #94a3b8; max-width: 400px; line-height: 1.5; margin-bottom: 22px; font-size: 15px; }
+    button {
+      background: linear-gradient(135deg, #22d3ee, #0891b2);
+      color: #041016; font-weight: 700; font-size: 15px;
+      border: none; border-radius: 10px; padding: 12px 28px;
+      cursor: pointer; transition: transform 0.15s, box-shadow 0.15s;
+      box-shadow: 0 8px 30px rgba(34, 211, 238, 0.3);
+    }
+    button:hover { transform: translateY(-2px); box-shadow: 0 12px 34px rgba(34, 211, 238, 0.45); }
+    .hint { margin-top: 14px; font-size: 12px; color: #64748b; font-family: ui-monospace, monospace; }
+  </style>
+</head>
+<body>
+  <canvas id="game"></canvas>
+  <div class="hud">
+    <div class="pill">SCORE <strong id="score">0</strong></div>
+    <div class="pill">SPEED <strong id="speed">1.0x</strong></div>
+    <div class="pill">BEST <strong id="best">0</strong></div>
+  </div>
+  <div id="overlay" class="overlay">
+    <h1>AETHER <span>DRIFT</span></h1>
+    <p id="subtitle">Steer your hovercraft through the obsidian vector canyon. Dodge crimson barriers and collect cyan energy cores.</p>
+    <button id="startBtn">LAUNCH RUN</button>
+    <div class="hint">A / D or ← / → or Drag / Tap Sides</div>
+  </div>
+  <script>
+    const canvas = document.getElementById('game');
+    const ctx = canvas.getContext('2d');
+    const scoreEl = document.getElementById('score');
+    const speedEl = document.getElementById('speed');
+    const bestEl = document.getElementById('best');
+    const overlay = document.getElementById('overlay');
+    const subtitle = document.getElementById('subtitle');
+    const startBtn = document.getElementById('startBtn');
+
+    let w, h, dpr;
+    function resize() {
+      dpr = Math.min(window.devicePixelRatio || 1, 2);
+      w = window.innerWidth;
+      h = window.innerHeight;
+      canvas.width = w * dpr;
+      canvas.height = h * dpr;
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    }
+    window.addEventListener('resize', resize);
+    resize();
+
+    let best = Number(localStorage.getItem('gh_aether_best') || 0);
+    bestEl.textContent = best;
+
+    const state = {
+      running: false,
+      playerX: 0.5,
+      targetX: 0.5,
+      vx: 0,
+      score: 0,
+      speed: 1,
+      gridOffset: 0,
+      obstacles: [],
+      cores: [],
+      particles: [],
+      keys: { left: false, right: false },
+      lastTime: 0,
+      spawnTimer: 0,
+      coreTimer: 0,
+    };
+
+    function spawnParticles(x, y, color, count = 16) {
+      for (let i = 0; i < count; i++) {
+        const angle = Math.random() * Math.PI * 2;
+        const spd = 80 + Math.random() * 220;
+        state.particles.push({
+          x, y,
+          vx: Math.cos(angle) * spd,
+          vy: Math.sin(angle) * spd,
+          life: 0.5 + Math.random() * 0.4,
+          maxLife: 0.9,
+          color,
+          size: 2 + Math.random() * 3,
+        });
+      }
+    }
+
+    function startGame() {
+      state.running = true;
+      state.playerX = 0.5;
+      state.targetX = 0.5;
+      state.score = 0;
+      state.speed = 1;
+      state.obstacles = [];
+      state.cores = [];
+      state.particles = [];
+      state.spawnTimer = 0.4;
+      state.coreTimer = 0.9;
+      overlay.classList.add('hidden');
+      state.lastTime = performance.now();
+    }
+
+    startBtn.addEventListener('click', startGame);
+
+    window.addEventListener('keydown', (e) => {
+      if (e.key === 'ArrowLeft' || e.key === 'a' || e.key === 'A') state.keys.left = true;
+      if (e.key === 'ArrowRight' || e.key === 'd' || e.key === 'D') state.keys.right = true;
+      if (e.key === ' ' && !state.running) startGame();
+    });
+    window.addEventListener('keyup', (e) => {
+      if (e.key === 'ArrowLeft' || e.key === 'a' || e.key === 'A') state.keys.left = false;
+      if (e.key === 'ArrowRight' || e.key === 'd' || e.key === 'D') state.keys.right = false;
+    });
+
+    function handlePointer(clientX) {
+      if (!state.running) return;
+      state.targetX = Math.max(0.08, Math.min(0.92, clientX / w));
+    }
+    let pointerDown = false;
+    canvas.addEventListener('pointerdown', (e) => { pointerDown = true; handlePointer(e.clientX); });
+    canvas.addEventListener('pointermove', (e) => { if (pointerDown) handlePointer(e.clientX); });
+    window.addEventListener('pointerup', () => { pointerDown = false; });
+
+    function gameOver() {
+      state.running = false;
+      const finalScore = Math.floor(state.score);
+      if (finalScore > best) {
+        best = finalScore;
+        localStorage.setItem('gh_aether_best', String(best));
+        bestEl.textContent = best;
+      }
+      subtitle.textContent = `Run terminated at ${finalScore} pts (${state.speed.toFixed(1)}x velocity). Ready for another launch?`;
+      startBtn.textContent = 'RETRY RUN';
+      overlay.classList.remove('hidden');
+    }
+
+    function loop(now) {
+      const dt = Math.min(0.05, (now - state.lastTime) / 1000 || 0.016);
+      state.lastTime = now;
+
+      const roadWidth = Math.min(w * 0.86, 620);
+      const roadLeft = (w - roadWidth) / 2;
+      const horizonY = h * 0.18;
+
+      // Clear
+      ctx.fillStyle = '#07080d';
+      ctx.fillRect(0, 0, w, h);
+
+      // Ambient glow
+      const bgGrad = ctx.createRadialGradient(w / 2, horizonY, 20, w / 2, h * 0.65, h * 0.85);
+      bgGrad.addColorStop(0, 'rgba(34, 211, 238, 0.14)');
+      bgGrad.addColorStop(0.5, 'rgba(15, 23, 42, 0.25)');
+      bgGrad.addColorStop(1, 'rgba(7, 8, 13, 0)');
+      ctx.fillStyle = bgGrad;
+      ctx.fillRect(0, 0, w, h);
+
+      // Perspective vector grid
+      const baseScroll = state.running ? 360 * state.speed : 90;
+      state.gridOffset = (state.gridOffset + baseScroll * dt) % 60;
+
+      ctx.strokeStyle = 'rgba(34, 211, 238, 0.16)';
+      ctx.lineWidth = 1;
+      for (let i = 0; i <= 6; i++) {
+        const x = roadLeft + (roadWidth / 6) * i;
+        ctx.beginPath();
+        ctx.moveTo(w / 2 + (x - w / 2) * 0.4, horizonY);
+        ctx.lineTo(x, h);
+        ctx.stroke();
+      }
+      for (let y = horizonY + state.gridOffset; y < h; y += 60) {
+        const t = (y - horizonY) / (h - horizonY);
+        const curW = roadWidth * (0.4 + 0.6 * t);
+        ctx.strokeStyle = `rgba(34, 211, 238, ${0.06 + t * 0.18})`;
+        ctx.beginPath();
+        ctx.moveTo(w / 2 - curW / 2, y);
+        ctx.lineTo(w / 2 + curW / 2, y);
+        ctx.stroke();
+      }
+
+      if (state.running) {
+        if (state.keys.left) state.targetX -= 0.9 * dt;
+        if (state.keys.right) state.targetX += 0.9 * dt;
+        state.targetX = Math.max(0.08, Math.min(0.92, state.targetX));
+        state.playerX += (state.targetX - state.playerX) * Math.min(1, 14 * dt);
+
+        state.speed = Math.min(3.4, 1 + state.score / 1200);
+        state.score += 35 * state.speed * dt;
+        scoreEl.textContent = Math.floor(state.score);
+        speedEl.textContent = state.speed.toFixed(1) + 'x';
+
+        state.spawnTimer -= dt;
+        if (state.spawnTimer <= 0) {
+          state.spawnTimer = Math.max(0.28, 0.85 / state.speed);
+          const obsW = 0.14 + Math.random() * 0.14;
+          state.obstacles.push({
+            nx: 0.08 + Math.random() * (0.84 - obsW),
+            nw: obsW,
+            y: horizonY,
+            h: 22,
+          });
+        }
+
+        state.coreTimer -= dt;
+        if (state.coreTimer <= 0) {
+          state.coreTimer = 1.4;
+          state.cores.push({
+            nx: 0.12 + Math.random() * 0.76,
+            y: horizonY,
+          });
+        }
+      }
+
+      const px = roadLeft + state.playerX * roadWidth;
+      const py = h * 0.84;
+
+      // Cores
+      for (let i = state.cores.length - 1; i >= 0; i--) {
+        const c = state.cores[i];
+        c.y += baseScroll * dt;
+        const t = Math.max(0, (c.y - horizonY) / (h - horizonY));
+        const curW = roadWidth * (0.4 + 0.6 * t);
+        const cx = w / 2 - curW / 2 + c.nx * curW;
+        const r = 6 + t * 8;
+
+        ctx.save();
+        ctx.shadowColor = '#22d3ee';
+        ctx.shadowBlur = 16;
+        ctx.fillStyle = '#22d3ee';
+        ctx.beginPath();
+        ctx.arc(cx, c.y, r, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+
+        if (state.running && Math.hypot(cx - px, c.y - py) < 28) {
+          state.score += 100;
+          spawnParticles(cx, c.y, '#22d3ee', 14);
+          state.cores.splice(i, 1);
+          continue;
+        }
+        if (c.y > h + 30) state.cores.splice(i, 1);
+      }
+
+      // Obstacles
+      for (let i = state.obstacles.length - 1; i >= 0; i--) {
+        const o = state.obstacles[i];
+        o.y += baseScroll * dt;
+        const t = Math.max(0, (o.y - horizonY) / (h - horizonY));
+        const curW = roadWidth * (0.4 + 0.6 * t);
+        const ox = w / 2 - curW / 2 + o.nx * curW;
+        const ow = o.nw * curW;
+        const oh = 10 + t * 18;
+
+        ctx.save();
+        ctx.shadowColor = '#ff5c39';
+        ctx.shadowBlur = 18;
+        ctx.fillStyle = '#ff5c39';
+        ctx.fillRect(ox, o.y - oh / 2, ow, oh);
+        ctx.fillStyle = '#ffd5cc';
+        ctx.fillRect(ox + 2, o.y - 2, ow - 4, 4);
+        ctx.restore();
+
+        if (state.running && Math.abs(o.y - py) < oh / 2 + 13 && px > ox - 10 && px < ox + ow + 10) {
+          spawnParticles(px, py, '#ff5c39', 28);
+          gameOver();
+        }
+        if (o.y > h + 40) state.obstacles.splice(i, 1);
+      }
+
+      // Particles
+      for (let i = state.particles.length - 1; i >= 0; i--) {
+        const p = state.particles[i];
+        p.x += p.vx * dt;
+        p.y += p.vy * dt;
+        p.life -= dt;
+        ctx.globalAlpha = Math.max(0, p.life / p.maxLife);
+        ctx.fillStyle = p.color;
+        ctx.fillRect(p.x, p.y, p.size, p.size);
+        ctx.globalAlpha = 1;
+        if (p.life <= 0) state.particles.splice(i, 1);
+      }
+
+      // Hovercraft ship
+      const tilt = (state.targetX - state.playerX) * 0.8;
+      ctx.save();
+      ctx.translate(px, py);
+      ctx.rotate(tilt);
+      ctx.shadowColor = '#22d3ee';
+      ctx.shadowBlur = 22;
+      ctx.fillStyle = '#0f172a';
+      ctx.strokeStyle = '#22d3ee';
+      ctx.lineWidth = 2.5;
+      ctx.beginPath();
+      ctx.moveTo(0, -20);
+      ctx.lineTo(18, 14);
+      ctx.lineTo(0, 7);
+      ctx.lineTo(-18, 14);
+      ctx.closePath();
+      ctx.fill();
+      ctx.stroke();
+
+      // Thruster
+      ctx.fillStyle = '#ff5c39';
+      ctx.beginPath();
+      ctx.arc(0, 14, 5 + Math.random() * 2, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
+
+      requestAnimationFrame(loop);
+    }
+    requestAnimationFrame(loop);
+  </script>
+</body>
+</html>

@@ -1,0 +1,282 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Orbital Pulse — GameHub</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body {
+      width: 100%; height: 100%; overflow: hidden;
+      background: #06080f; color: #f4f6fb;
+      font-family: 'Space Grotesk', system-ui, sans-serif;
+      user-select: none; touch-action: none;
+    }
+    canvas { display: block; width: 100%; height: 100%; }
+    .hud {
+      position: fixed; top: 16px; left: 16px; right: 16px;
+      display: flex; justify-content: space-between; pointer-events: none;
+      font-family: ui-monospace, monospace;
+    }
+    .pill {
+      background: rgba(11, 15, 25, 0.8);
+      border: 1px solid rgba(245, 158, 11, 0.3);
+      padding: 8px 14px; border-radius: 10px; font-size: 13px;
+    }
+    .pill strong { color: #fbbf24; }
+    .overlay {
+      position: fixed; inset: 0;
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      background: rgba(6, 8, 15, 0.84); backdrop-filter: blur(12px);
+      text-align: center; padding: 24px; transition: opacity 0.25s;
+    }
+    .overlay.hidden { opacity: 0; pointer-events: none; }
+    h1 { font-size: clamp(2rem, 5vw, 3rem); margin-bottom: 10px; }
+    h1 span { color: #fbbf24; }
+    p { color: #94a3b8; max-width: 400px; line-height: 1.5; margin-bottom: 22px; font-size: 15px; }
+    button {
+      background: linear-gradient(135deg, #fbbf24, #f97316);
+      color: #160c02; font-weight: 700; font-size: 15px;
+      border: none; border-radius: 10px; padding: 12px 28px; cursor: pointer;
+    }
+    .hint { margin-top: 14px; font-size: 12px; color: #64748b; font-family: ui-monospace, monospace; }
+  </style>
+</head>
+<body>
+  <canvas id="game"></canvas>
+  <div class="hud">
+    <div class="pill">SCORE <strong id="score">0</strong></div>
+    <div class="pill">CORE HP <strong id="hp">100%</strong></div>
+    <div class="pill">BEST <strong id="best">0</strong></div>
+  </div>
+  <div id="overlay" class="overlay">
+    <h1>ORBITAL <span>PULSE</span></h1>
+    <p id="sub">Rotate around the neutron core and intercept incoming crystalline shards before they fracture the star.</p>
+    <button id="startBtn">DEFEND CORE</button>
+    <div class="hint">Mouse / Touch Angle or A / D Keys • Auto-Fires Plasma</div>
+  </div>
+  <script>
+    const canvas = document.getElementById('game');
+    const ctx = canvas.getContext('2d');
+    const scoreEl = document.getElementById('score');
+    const hpEl = document.getElementById('hp');
+    const bestEl = document.getElementById('best');
+    const overlay = document.getElementById('overlay');
+    const sub = document.getElementById('sub');
+    const startBtn = document.getElementById('startBtn');
+
+    let w, h, dpr;
+    function resize() {
+      dpr = Math.min(window.devicePixelRatio || 1, 2);
+      w = window.innerWidth; h = window.innerHeight;
+      canvas.width = w * dpr; canvas.height = h * dpr;
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    }
+    window.addEventListener('resize', resize);
+    resize();
+
+    let best = Number(localStorage.getItem('gh_orbital_best') || 0);
+    bestEl.textContent = best;
+
+    const state = {
+      running: false,
+      angle: 0,
+      targetAngle: 0,
+      score: 0,
+      hp: 100,
+      bullets: [],
+      enemies: [],
+      particles: [],
+      fireCd: 0,
+      spawnCd: 0,
+      keys: { left: false, right: false },
+      last: 0,
+    };
+
+    function start() {
+      state.running = true;
+      state.score = 0; state.hp = 100;
+      state.bullets = []; state.enemies = []; state.particles = [];
+      state.fireCd = 0; state.spawnCd = 0.4;
+      scoreEl.textContent = '0'; hpEl.textContent = '100%';
+      overlay.classList.add('hidden');
+      state.last = performance.now();
+    }
+    startBtn.addEventListener('click', start);
+
+    window.addEventListener('keydown', (e) => {
+      if (e.key === 'a' || e.key === 'A' || e.key === 'ArrowLeft') state.keys.left = true;
+      if (e.key === 'd' || e.key === 'D' || e.key === 'ArrowRight') state.keys.right = true;
+      if (e.key === ' ' && !state.running) start();
+    });
+    window.addEventListener('keyup', (e) => {
+      if (e.key === 'a' || e.key === 'A' || e.key === 'ArrowLeft') state.keys.left = false;
+      if (e.key === 'd' || e.key === 'D' || e.key === 'ArrowRight') state.keys.right = false;
+    });
+
+    function aim(clientX, clientY) {
+      state.targetAngle = Math.atan2(clientY - h / 2, clientX - w / 2);
+      state.angle = state.targetAngle;
+    }
+    canvas.addEventListener('pointermove', (e) => { if (state.running) aim(e.clientX, e.clientY); });
+    canvas.addEventListener('pointerdown', (e) => { if (state.running) aim(e.clientX, e.clientY); });
+
+    function burst(x, y, color, count = 12) {
+      for (let i = 0; i < count; i++) {
+        const a = Math.random() * Math.PI * 2;
+        const s = 60 + Math.random() * 180;
+        state.particles.push({ x, y, vx: Math.cos(a) * s, vy: Math.sin(a) * s, life: 0.45, color });
+      }
+    }
+
+    function loop(now) {
+      const dt = Math.min(0.05, (now - state.last) / 1000 || 0.016);
+      state.last = now;
+
+      const cx = w / 2, cy = h / 2;
+      const orbitR = Math.min(w, h) * 0.16 + 34;
+
+      ctx.fillStyle = '#06080f';
+      ctx.fillRect(0, 0, w, h);
+
+      // Orbit ring
+      ctx.strokeStyle = 'rgba(34, 211, 238, 0.2)';
+      ctx.lineWidth = 1.5;
+      ctx.beginPath();
+      ctx.arc(cx, cy, orbitR, 0, Math.PI * 2);
+      ctx.stroke();
+
+      // Neutron core
+      const coreGrad = ctx.createRadialGradient(cx, cy, 4, cx, cy, 38);
+      coreGrad.addColorStop(0, '#fef3c7');
+      coreGrad.addColorStop(0.5, '#f59e0b');
+      coreGrad.addColorStop(1, 'rgba(245, 158, 11, 0)');
+      ctx.fillStyle = coreGrad;
+      ctx.beginPath();
+      ctx.arc(cx, cy, 38, 0, Math.PI * 2);
+      ctx.fill();
+
+      if (state.running) {
+        if (state.keys.left) state.angle -= 3.6 * dt;
+        if (state.keys.right) state.angle += 3.6 * dt;
+
+        state.fireCd -= dt;
+        if (state.fireCd <= 0) {
+          state.fireCd = 0.14;
+          const sx = cx + Math.cos(state.angle) * (orbitR + 14);
+          const sy = cy + Math.sin(state.angle) * (orbitR + 14);
+          state.bullets.push({
+            x: sx, y: sy,
+            vx: Math.cos(state.angle) * 580,
+            vy: Math.sin(state.angle) * 580,
+          });
+        }
+
+        state.spawnCd -= dt;
+        if (state.spawnCd <= 0) {
+          state.spawnCd = Math.max(0.32, 1.1 - state.score * 0.0005);
+          const ea = Math.random() * Math.PI * 2;
+          const dist = Math.hypot(w, h) * 0.56;
+          const speed = 95 + Math.min(180, state.score * 0.08);
+          state.enemies.push({
+            x: cx + Math.cos(ea) * dist,
+            y: cy + Math.sin(ea) * dist,
+            vx: -Math.cos(ea) * speed,
+            vy: -Math.sin(ea) * speed,
+            r: 10 + Math.random() * 7,
+          });
+        }
+      }
+
+      // Bullets
+      for (let i = state.bullets.length - 1; i >= 0; i--) {
+        const b = state.bullets[i];
+        b.x += b.vx * dt; b.y += b.vy * dt;
+        ctx.fillStyle = '#22d3ee';
+        ctx.beginPath();
+        ctx.arc(b.x, b.y, 4, 0, Math.PI * 2);
+        ctx.fill();
+        if (b.x < -40 || b.x > w + 40 || b.y < -40 || b.y > h + 40) state.bullets.splice(i, 1);
+      }
+
+      // Enemies
+      for (let i = state.enemies.length - 1; i >= 0; i--) {
+        const e = state.enemies[i];
+        e.x += e.vx * dt; e.y += e.vy * dt;
+
+        ctx.fillStyle = '#ff5c39';
+        ctx.strokeStyle = '#ffd5cc';
+        ctx.lineWidth = 1.5;
+        ctx.beginPath();
+        ctx.arc(e.x, e.y, e.r, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.stroke();
+
+        // Hit bullet
+        let destroyed = false;
+        for (let j = state.bullets.length - 1; j >= 0; j--) {
+          const b = state.bullets[j];
+          if (Math.hypot(e.x - b.x, e.y - b.y) < e.r + 6) {
+            state.bullets.splice(j, 1);
+            burst(e.x, e.y, '#22d3ee', 10);
+            state.score += 25;
+            scoreEl.textContent = state.score;
+            state.enemies.splice(i, 1);
+            destroyed = true;
+            break;
+          }
+        }
+        if (destroyed) continue;
+
+        // Hit core
+        if (Math.hypot(e.x - cx, e.y - cy) < 28 + e.r) {
+          burst(e.x, e.y, '#ff5c39', 18);
+          state.enemies.splice(i, 1);
+          state.hp = Math.max(0, state.hp - 20);
+          hpEl.textContent = state.hp + '%';
+          if (state.hp <= 0 && state.running) {
+            state.running = false;
+            if (state.score > best) {
+              best = state.score;
+              localStorage.setItem('gh_orbital_best', String(best));
+              bestEl.textContent = best;
+            }
+            sub.textContent = `Core collapsed! Final score: ${state.score}. Defend the star again.`;
+            startBtn.textContent = 'RELAUNCH';
+            overlay.classList.remove('hidden');
+          }
+        }
+      }
+
+      // Particles
+      for (let i = state.particles.length - 1; i >= 0; i--) {
+        const p = state.particles[i];
+        p.x += p.vx * dt; p.y += p.vy * dt; p.life -= dt;
+        ctx.globalAlpha = Math.max(0, p.life * 2);
+        ctx.fillStyle = p.color;
+        ctx.fillRect(p.x, p.y, 3, 3);
+        ctx.globalAlpha = 1;
+        if (p.life <= 0) state.particles.splice(i, 1);
+      }
+
+      // Ship
+      const sx = cx + Math.cos(state.angle) * orbitR;
+      const sy = cy + Math.sin(state.angle) * orbitR;
+      ctx.save();
+      ctx.translate(sx, sy);
+      ctx.rotate(state.angle + Math.PI / 2);
+      ctx.fillStyle = '#22d3ee';
+      ctx.beginPath();
+      ctx.moveTo(0, -13);
+      ctx.lineTo(10, 10);
+      ctx.lineTo(-10, 10);
+      ctx.closePath();
+      ctx.fill();
+      ctx.restore();
+
+      requestAnimationFrame(loop);
+    }
+    requestAnimationFrame(loop);
+  </script>
+</body>
+</html>

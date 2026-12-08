@@ -1,0 +1,76 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 720" fill="none">
+  <defs>
+    <radialGradient id="uBg" cx="50%" cy="48%" r="72%">
+      <stop offset="0%" stop-color="#1E1833" />
+      <stop offset="60%" stop-color="#0B0E17" />
+      <stop offset="100%" stop-color="#05070C" />
+    </radialGradient>
+    <linearGradient id="uRed" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#FB7185" />
+      <stop offset="100%" stop-color="#E11D48" />
+    </linearGradient>
+    <linearGradient id="uCyan" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#67E8F9" />
+      <stop offset="100%" stop-color="#0284C7" />
+    </linearGradient>
+    <linearGradient id="uGold" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#FDE047" />
+      <stop offset="100%" stop-color="#EA580C" />
+    </linearGradient>
+    <linearGradient id="uEmerald" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#6EE7B7" />
+      <stop offset="100%" stop-color="#059669" />
+    </linearGradient>
+    <filter id="uShadow"><feDropShadow dx="0" dy="18" stdDeviation="14" flood-color="#000" flood-opacity="0.78" /></filter>
+    <filter id="uGlow"><feGaussianBlur stdDeviation="10" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+  </defs>
+
+  <rect width="1280" height="720" fill="url(#uBg)" />
+  <g stroke="#22D3EE" stroke-opacity="0.06" stroke-width="1">
+    <path d="M0 144H1280M0 288H1280M0 432H1280M0 576H1280" />
+    <path d="M160 0V720M320 0V720M480 0V720M640 0V720M800 0V720M960 0V720M1120 0V720" />
+  </g>
+
+  <!-- Ambient energy halo -->
+  <circle cx="640" cy="360" r="260" fill="#22D3EE" fill-opacity="0.06" filter="url(#uGlow)" />
+
+  <!-- Fan of 4 sleek glossy UNO-inspired cards -->
+  <g filter="url(#uShadow)">
+    <!-- Crimson Card -->
+    <g transform="translate(420 390) rotate(-22)">
+      <rect x="-105" y="-155" width="210" height="310" rx="24" fill="#131622" stroke="url(#uRed)" stroke-width="5" />
+      <rect x="-89" y="-139" width="178" height="278" rx="16" fill="#1F1219" />
+      <ellipse cx="0" cy="0" rx="68" ry="108" transform="rotate(-18)" fill="url(#uRed)" fill-opacity="0.22" stroke="#FB7185" stroke-width="2.5" />
+      <path d="M-24 -6 L24 -30 V12 L-24 36 Z" fill="#FB7185" />
+    </g>
+
+    <!-- Cyan Card -->
+    <g transform="translate(560 345) rotate(-7)">
+      <rect x="-105" y="-155" width="210" height="310" rx="24" fill="#0F172A" stroke="url(#uCyan)" stroke-width="5" />
+      <rect x="-89" y="-139" width="178" height="278" rx="16" fill="#0B1929" />
+      <ellipse cx="0" cy="0" rx="68" ry="108" transform="rotate(-18)" fill="url(#uCyan)" fill-opacity="0.22" stroke="#22D3EE" stroke-width="2.5" />
+      <circle cx="0" cy="0" r="32" stroke="#67E8F9" stroke-width="8" />
+      <line x1="-22" y1="22" x2="22" y2="-22" stroke="#67E8F9" stroke-width="8" stroke-linecap="round" />
+    </g>
+
+    <!-- Amber Card -->
+    <g transform="translate(720 345) rotate(8)">
+      <rect x="-105" y="-155" width="210" height="310" rx="24" fill="#181611" stroke="url(#uGold)" stroke-width="5" />
+      <rect x="-89" y="-139" width="178" height="278" rx="16" fill="#1F1A10" />
+      <ellipse cx="0" cy="0" rx="68" ry="108" transform="rotate(-18)" fill="url(#uGold)" fill-opacity="0.22" stroke="#FACC15" stroke-width="2.5" />
+      <path d="M-22 14 L22 -14 M8 -24 L24 -14 L14 2" stroke="#FDE047" stroke-width="7" stroke-linecap="round" stroke-linejoin="round" />
+      <path d="M22 -14 M-22 14 L-6 24 M-22 14 L-12 -2" stroke="#FDE047" stroke-width="7" stroke-linecap="round" stroke-linejoin="round" />
+    </g>
+
+    <!-- Front Emerald / Wild +4 Accent Card -->
+    <g transform="translate(860 390) rotate(22)">
+      <rect x="-105" y="-155" width="210" height="310" rx="24" fill="#0F1B18" stroke="url(#uEmerald)" stroke-width="5" />
+      <rect x="-89" y="-139" width="178" height="278" rx="16" fill="#0C1F1A" />
+      <ellipse cx="0" cy="0" rx="68" ry="108" transform="rotate(-18)" fill="url(#uEmerald)" fill-opacity="0.2" stroke="#34D399" stroke-width="2.5" />
+      <path d="M0 -44 A44 44 0 0 1 44 0 H0 Z" fill="#FB7185" />
+      <path d="M44 0 A44 44 0 0 1 0 44 V0 Z" fill="#FDE047" />
+      <path d="M0 44 A44 44 0 0 1 -44 0 H0 Z" fill="#22D3EE" />
+      <path d="M-44 0 A44 44 0 0 1 0 -44 V0 Z" fill="#34D399" />
+    </g>
+  </g>
+</svg>

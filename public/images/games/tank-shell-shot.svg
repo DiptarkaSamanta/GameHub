@@ -1,0 +1,39 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 720" fill="none">
+  <defs>
+    <linearGradient id="sky" x1="0" y1="0" x2="0" y2="720" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#070B14" />
+      <stop offset="65%" stop-color="#0E1728" />
+      <stop offset="100%" stop-color="#1A0E12" />
+    </linearGradient>
+    <linearGradient id="terrain" x1="0" y1="480" x2="1280" y2="720" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#162033" />
+      <stop offset="100%" stop-color="#06080E" />
+    </linearGradient>
+    <filter id="glowTS"><feGaussianBlur stdDeviation="8" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+  </defs>
+  <rect width="1280" height="720" fill="url(#sky)" />
+  <g stroke="#22D3EE" stroke-opacity="0.06">
+    <path d="M0 180H1280M0 360H1280M0 540H1280" />
+    <path d="M256 0V720M512 0V720M768 0V720M1024 0V720" />
+  </g>
+  <!-- Parabolic artillery trajectory -->
+  <path d="M275 492 Q 640 120 1005 478" stroke="#FF5C39" stroke-width="3.5" stroke-dasharray="10 8" fill="none" filter="url(#glowTS)" />
+  <path d="M275 492 Q 640 205 910 470" stroke="#22D3EE" stroke-width="2" stroke-opacity="0.45" stroke-dasharray="6 8" fill="none" />
+  <!-- Terrain silhouette -->
+  <path d="M0 545 L140 520 L310 528 L490 450 L620 420 L770 465 L940 505 L1120 492 L1280 518 V720 H0 Z" fill="url(#terrain)" stroke="#22D3EE" stroke-opacity="0.35" stroke-width="2" />
+  <!-- Left Cyan Tank -->
+  <g transform="translate(185 480)">
+    <rect x="0" y="24" width="94" height="24" rx="10" fill="#0F172A" stroke="#22D3EE" stroke-width="2.5" />
+    <rect x="22" y="6" width="46" height="20" rx="8" fill="#1E293B" stroke="#22D3EE" stroke-width="2" />
+    <line x1="62" y1="14" x2="104" y2="-10" stroke="#22D3EE" stroke-width="6" stroke-linecap="round" />
+  </g>
+  <!-- Right Coral Target & Blast -->
+  <g transform="translate(955 462)">
+    <rect x="0" y="24" width="94" height="24" rx="10" fill="#1F1215" stroke="#FF5C39" stroke-width="2.5" />
+    <rect x="24" y="6" width="46" height="20" rx="8" fill="#2A1519" stroke="#FF5C39" stroke-width="2" />
+    <line x1="28" y1="14" x2="-12" y2="-8" stroke="#FF5C39" stroke-width="6" stroke-linecap="round" />
+  </g>
+  <!-- Shell in flight -->
+  <circle cx="670" cy="306" r="8" fill="#FDBA74" filter="url(#glowTS)" />
+  <circle cx="1005" cy="472" r="46" stroke="#FF5C39" stroke-width="2.5" stroke-opacity="0.65" fill="#FF5C39" fill-opacity="0.12" filter="url(#glowTS)" />
+</svg>
